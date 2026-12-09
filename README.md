@@ -4,7 +4,7 @@ A civil engineer's look at New York City's capital projects, using real public d
 
 > **Status:** in progress. Data loaded and explored in PostgreSQL. Power BI dashboard coming next.
 
-![Rows per snapshot, with the latest one (May 2026) highlighted](https://raw.githubusercontent.com/atenasmaini-ing/nyc-capital-projects/main/images/data-notes-01-nyc.png)
+[![Rows per snapshot, with the latest one (May 2026) highlighted](https://raw.githubusercontent.com/atenasmaini-ing/nyc-capital-projects/main/images/data-notes-01-nyc.png)](https://github.com/atenasmaini-ing/nyc-capital-projects/blob/main/images/%20data-notes-01-nyc.png?raw=true)
 
 ## The data
 
