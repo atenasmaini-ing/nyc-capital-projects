@@ -23,9 +23,9 @@ Analyzing the full table as-is would count the same project up to 10 times. For 
 
 **2. The latest snapshot: 5,801 rows, 5,608 FMS IDs and 3,063 PIDs.**
 
-**3. 41% of budget lines have no project schedule.**
+**3. 41% of rows have no project schedule.**
 
-In the latest snapshot, 2,356 of 5,801 rows (41%) have no PID. These are budget lines without a construction schedule, so any schedule analysis has to treat them separately.
+In the latest snapshot, 2,356 of 5,801 rows (41%) have no PID. These rows have no construction schedule, so any schedule analysis has to treat them separately.
 
 ## SQL scripts
 
