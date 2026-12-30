@@ -2,7 +2,7 @@
 
 A civil engineer's look at New York City's capital projects, using real public data, PostgreSQL and Power BI.
 
-![NYC Capital Projects dashboard, May 2026 report](images/dashboard.png)
+![NYC Capital Projects dashboard, May 2026 report](images/dashboard.jpg)
 
 ## Key insights (May 2026 report)
 
