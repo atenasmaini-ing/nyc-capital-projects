@@ -2,61 +2,71 @@
 
 A civil engineer's look at New York City's capital projects, using real public data, PostgreSQL and Power BI.
 
-> **Status:** in progress. Data loaded and explored in PostgreSQL. Power BI dashboard coming next.
+![NYC Capital Projects dashboard, May 2026 report](images/dashboard.png)
 
-![Rows per snapshot, with the latest one (May 2026) highlighted](images/data-notes-01-nyc.png)
+## Key insights (May 2026 report)
+
+- **3,063 projects** and **$160.3B** in committed budget.
+- **DDC, DEP and DOT manage 74%** of the budget.
+- **Citywide projects**, not tied to a single borough, hold the largest share: **$43.5B**.
+- **Construction** is the most common phase, with **665 projects**.
 
 ## The data
 
 - **Source:** NYC Open Data, [Capital Projects Dashboard - Citywide Budget and Schedule](https://data.cityofnewyork.us/d/fb86-vt7u)
 - **Full table:** 56,525 rows, 8,171 distinct FMS IDs and 3,638 distinct PIDs.
+- An **FMS ID** is a budget line in the City's financial system. A **PID** is a project. One budget line can fund more than one project.
 
-## Real data is messy: what exploration showed
+## Real data is messy: what I found and how I handled it
 
-**1. The table is not one list of projects. It is 10 snapshots stacked together.**
+**1. The table is 10 snapshots stacked together.**
+Counting rows by `Reporting Period` showed 10 reports, from May 2023 to May 2026. Summing the full table would count the same project up to 10 times, so the analysis uses only the latest snapshot, **May 2026**: 5,801 rows, 5,608 FMS IDs and 3,063 PIDs.
 
-Counting rows by `Reporting Period` showed 10 values, three per year, from May 2023 to May 2026:
+**2. Money and dates were stored as text.**
+I converted `Total Budget` and `Spend to Date` to numbers and `Forecast Completion` to a date, in a clean view called `projects_latest`.
 
-`202305, 202309, 202401, 202405, 202409, 202501, 202505, 202509, 202601, 202605`
+**3. Some budget lines repeat across projects.**
+Total Budget belongs to the budget line, not to the project. When a budget line funds several projects, its amount repeats on each row and would be summed more than once. The view `budget_by_fms` keeps one row per budget line and agency: 5,647 rows (5,608 budget lines, plus 39 shared by two agencies). Its total matches in PostgreSQL and Power BI.
 
-Analyzing the full table as-is would count the same project up to 10 times. For the current analysis I use only the latest snapshot, **202605 (May 2026)**.
+**4. Borough is safe to sum, phase is not.**
+Every budget line belongs to a single borough, so budget by borough has no double counting. But 96 budget lines span more than one phase, so the phase chart shows the number of projects instead of budget.
 
-**2. The latest snapshot: 5,801 rows, 5,608 FMS IDs and 3,063 PIDs.**
-
-**3. 41% of rows have no project schedule.**
-
-In the latest snapshot, 2,356 of 5,801 rows (41%) have no PID. These rows have no construction schedule, so any schedule analysis has to treat them separately.
+**5. 41% of rows have no project schedule.**
+In the latest snapshot, 2,356 of 5,801 rows have no PID, so any schedule analysis has to treat them separately.
 
 ## SQL scripts
 
-All exploration queries are in [`sql/01_exploration.sql`](sql/01_exploration.sql):
+Run in order, in PostgreSQL:
 
-| # | Query | Result |
-|---|-------|--------|
-| 1 | Total rows, distinct FMS IDs and distinct PIDs in the full table | 56,525 / 8,171 / 3,638 |
-| 2 | Rows per `Reporting Period` | 10 stacked snapshots |
-| 3 | Same as query 1, latest snapshot only (202605) | 5,801 / 5,608 / 3,063 |
-| 4 | Rows without PID in the latest snapshot | 2,356 (41%) |
+| Script | What it does |
+|--------|--------------|
+| [`01_exploration.sql`](sql/01_exploration.sql) | Row counts, the 10 stacked snapshots and missing PIDs |
+| [`02_cleaning.sql`](sql/02_cleaning.sql) | Converts money and dates, and creates the `projects_latest` view |
+| [`03_budget_by_fms.sql`](sql/03_budget_by_fms.sql) | Finds repeated budget lines, creates the `budget_by_fms` view and checks borough and phase |
 
-**Tools:** PostgreSQL, DBeaver, Power BI (next step).
+## Power BI dashboard
+
+- Connected to PostgreSQL in Import mode, using the two views.
+- Main measures: `Total Budget` (sum of the deduplicated view), `Projects` (distinct PIDs), `Top 3 Agencies Share` and `Citywide Budget`.
+- Every total was checked against the same query in SQL.
+
+**Tools:** PostgreSQL, DBeaver, Power BI.
 
 ## Next steps
 
-- Define the main question. Candidates:
-  - Where does New York invest? Budget by agency, borough and category.
-  - How long does each phase take, from design to construction?
-- Clean money and date fields stored as text.
-- Build a one- or two-page Power BI dashboard.
+- Add filters by borough and agency, with a star schema that links both views.
+- Analyze schedules: how long each phase takes, from design to construction.
 
 ## Repository structure
 
 ```
 nyc-capital-projects/
 ├── README.md
-├── images/   charts
+├── images/   dashboard and charts
 └── sql/      numbered SQL scripts, run in order
 ```
 
 ## About me
 
 Civil engineer with 13+ years in infrastructure and water utilities, now working in data analysis (SQL, Power BI). I turn construction and infrastructure data into decisions.
+
